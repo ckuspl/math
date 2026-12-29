@@ -117,7 +117,7 @@
     <header>
       <div class="title-wrap">
         <h1>龍蛋計步・晶洞孵化</h1>
-        <p>搖晃手機或點擊龍蛋累積步數</p>
+        <p>搖晃手機或點擊龍蛋累積步數（冷卻 420ms）</p>
       </div>
       <div class="badge"><span class="dot" id="sensorDot"></span><span id="sensorText">初始化中</span></div>
     </header>
@@ -340,6 +340,8 @@
     }
 
     let lastStepTime = 0;
+    let lastActiveTime = Date.now();
+    let hiddenAt = null;
     let eventCount = 0;
     function handleMotion(e) {
       eventCount++;
@@ -356,7 +358,8 @@
       setDiag(`已收到 #${eventCount} 筆資料（x:${x.toFixed(1)} y:${y.toFixed(1)} z:${z.toFixed(1)}）`);
 
       const now = Date.now();
-      if (dynamicAcc >= state.threshold && now - lastStepTime > 280) {
+      lastActiveTime = now;
+      if (dynamicAcc >= state.threshold && now - lastStepTime > 420) {
         lastStepTime = now;
         addStep();
       }
@@ -399,6 +402,20 @@
     document.getElementById('thresholdRange').addEventListener('input', (e) => { state.threshold = parseFloat(e.target.value); saveState(); updateUI(); });
     document.querySelectorAll('.egg-tab').forEach(btn => btn.addEventListener('click', () => { state.activeEgg = btn.dataset.egg; saveState(); updateUI(); }));
     window.addEventListener('keydown', (e) => { if (e.code === 'Space') { e.preventDefault(); addStep(); } });
+
+    // 離開主頁面或關螢幕時記錄時間；回來時提示無法背景持續讀取感測器（並提供離線/健康步數補登）
+    document.addEventListener('visibilitychange', () => {
+      if (document.hidden) {
+        hiddenAt = Date.now();
+      } else if (hiddenAt) {
+        const awaySec = Math.round((Date.now() - hiddenAt) / 1000);
+        hiddenAt = null;
+        if (awaySec >= 3) {
+          setDiag(`剛回到畫面（離開約 ${awaySec} 秒）：瀏覽器網頁在背景/關螢幕時會暫停感測器，建議改用「+1 模擬」或系統健康 App 步數同步。`);
+        }
+        initSensor(false);
+      }
+    });
 
     updateUI();
     initSensor(false);
