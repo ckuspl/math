@@ -1,0 +1,600 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="theme-color" content="#141118" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="龍蛋計步" />
+  <title>龍蛋計步・奇幻晶洞孵化</title>
+  <style>
+    :root {
+      --bg: #120f16;
+      --card: #1d1824;
+      --card-border: rgba(255, 224, 178, 0.14);
+      --gold: #f5c66b;
+      --gold-soft: #ffe5ad;
+      --text: #f7f1e7;
+      --muted: #b3a7bc;
+      --accent: #e06d53;
+      --ok: #5be0a0;
+    }
+
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+
+    body {
+      margin: 0;
+      min-height: 100dvh;
+      font-family: -apple-system, BlinkMacSystemFont, "Noto Sans TC", "PingFang TC", sans-serif;
+      background: radial-gradient(circle at 50% 0%, #2a2033 0%, #120f16 62%);
+      color: var(--text);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: max(16px, env(safe-area-inset-top)) 16px max(24px, env(safe-area-inset-bottom));
+    }
+
+    .app {
+      width: 100%;
+      max-width: 440px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 4px 2px;
+    }
+
+    .title-wrap h1 {
+      margin: 0;
+      font-size: 1.2rem;
+      letter-spacing: 0.04em;
+      color: var(--gold-soft);
+    }
+
+    .title-wrap p {
+      margin: 2px 0 0;
+      font-size: 0.78rem;
+      color: var(--muted);
+    }
+
+    .badge {
+      font-size: 0.72rem;
+      padding: 5px 10px;
+      border-radius: 999px;
+      border: 1px solid var(--card-border);
+      background: rgba(255, 255, 255, 0.04);
+      color: var(--muted);
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: #7c7287;
+      transition: 0.2s;
+    }
+    .dot.active { background: var(--ok); box-shadow: 0 0 8px var(--ok); }
+    .dot.pulse { transform: scale(1.6); background: var(--gold); box-shadow: 0 0 12px var(--gold); }
+
+    .card {
+      background: var(--card);
+      border: 1px solid var(--card-border);
+      border-radius: 22px;
+      padding: 16px;
+      box-shadow: 0 12px 30px rgba(0,0,0,0.38);
+    }
+
+    /* Egg Selector */
+    .egg-tabs {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+    }
+    .egg-tab {
+      border: 1px solid var(--card-border);
+      background: rgba(255,255,255,0.03);
+      color: var(--muted);
+      border-radius: 14px;
+      padding: 9px 6px;
+      font-size: 0.78rem;
+      cursor: pointer;
+      transition: 0.2s;
+      text-align: center;
+    }
+    .egg-tab strong { display: block; color: var(--text); font-size: 0.82rem; margin-bottom: 2px; }
+    .egg-tab.active {
+      border-color: var(--gold);
+      background: linear-gradient(180deg, rgba(245,198,107,0.18), rgba(245,198,107,0.05));
+      color: var(--gold-soft);
+    }
+
+    /* Stage */
+    .stage {
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 14px 12px 18px;
+      overflow: hidden;
+    }
+
+    .step-readout {
+      text-align: center;
+      margin-bottom: 4px;
+    }
+    .step-num {
+      font-size: 3rem;
+      font-weight: 800;
+      line-height: 1;
+      color: var(--gold-soft);
+      text-shadow: 0 4px 18px rgba(245,198,107,0.28);
+      transition: transform 0.14s cubic-bezier(.2,.8,.2,1);
+      display: inline-block;
+    }
+    .step-num.bump { transform: scale(1.22); color: #fff4d2; }
+    .step-target {
+      font-size: 0.84rem;
+      color: var(--muted);
+      margin-top: 4px;
+    }
+
+    .egg-btn {
+      background: transparent;
+      border: none;
+      padding: 0;
+      cursor: pointer;
+      width: 220px;
+      height: 245px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      position: relative;
+    }
+
+    .egg-svg {
+      width: 210px;
+      height: 235px;
+      filter: drop-shadow(0 18px 24px rgba(0,0,0,0.62));
+      transform-origin: 50% 82%;
+      transition: transform 0.12s ease;
+    }
+
+    @keyframes wobble {
+      0% { transform: rotate(0deg) scale(1); }
+      20% { transform: rotate(-9deg) scale(1.03); }
+      45% { transform: rotate(8deg) scale(1.04); }
+      70% { transform: rotate(-4deg) scale(1.01); }
+      100% { transform: rotate(0deg) scale(1); }
+    }
+    .wobble { animation: wobble 0.36s ease-out; }
+
+    .pedestal {
+      width: 196px;
+      height: 20px;
+      margin-top: -18px;
+      border-radius: 8px;
+      background: linear-gradient(180deg, #6e4529 0%, #3d2415 100%);
+      border: 1px solid rgba(255, 214, 165, 0.25);
+      box-shadow: 0 8px 18px rgba(0,0,0,0.6), inset 0 2px 3px rgba(255,255,255,0.12);
+    }
+
+    .progress-bar {
+      width: 100%;
+      height: 10px;
+      border-radius: 999px;
+      background: rgba(255,255,255,0.08);
+      overflow: hidden;
+      margin-top: 14px;
+    }
+    .progress-fill {
+      height: 100%;
+      width: 0%;
+      border-radius: 999px;
+      background: linear-gradient(90deg, #c95f3c, #f5c66b);
+      transition: width 0.22s ease;
+    }
+
+    .hatch-banner {
+      margin-top: 12px;
+      text-align: center;
+      font-size: 0.92rem;
+      color: var(--gold-soft);
+      min-height: 22px;
+    }
+
+    /* Controls */
+    .btn-primary {
+      width: 100%;
+      border: none;
+      border-radius: 16px;
+      padding: 14px 16px;
+      font-size: 1rem;
+      font-weight: 700;
+      color: #1c130a;
+      background: linear-gradient(135deg, #ffe08a 0%, #e6a94b 100%);
+      box-shadow: 0 8px 20px rgba(230,169,75,0.3);
+      cursor: pointer;
+    }
+    .btn-primary:active { transform: scale(0.98); }
+
+    .btn-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin-top: 10px;
+    }
+    .btn-sub {
+      border: 1px solid var(--card-border);
+      border-radius: 12px;
+      padding: 10px;
+      font-size: 0.85rem;
+      font-weight: 600;
+      background: rgba(255,255,255,0.05);
+      color: var(--text);
+      cursor: pointer;
+    }
+    .btn-sub:active { transform: scale(0.97); }
+
+    /* Sensor Monitor */
+    .meter-wrap {
+      margin-top: 12px;
+      padding-top: 12px;
+      border-top: 1px solid rgba(255,255,255,0.07);
+    }
+    .meter-label {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.76rem;
+      color: var(--muted);
+      margin-bottom: 6px;
+    }
+    .meter-track {
+      position: relative;
+      height: 12px;
+      border-radius: 999px;
+      background: rgba(255,255,255,0.08);
+      overflow: hidden;
+    }
+    .meter-bar {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, #5be0a0, #f5c66b, #ff6d5a);
+      transition: width 0.06s linear;
+    }
+    .meter-threshold {
+      position: absolute;
+      top: 0;
+      bottom: 0;
+      width: 3px;
+      background: #ff4d4f;
+      box-shadow: 0 0 6px #ff4d4f;
+      left: 48%;
+    }
+    input[type="range"] {
+      width: 100%;
+      margin-top: 10px;
+      accent-color: var(--gold);
+    }
+
+    /* Collection */
+    .collection-title {
+      font-size: 0.86rem;
+      color: var(--gold-soft);
+      margin: 0 0 10px;
+      display: flex;
+      justify-content: space-between;
+    }
+    .collection-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+    }
+    .pet-slot {
+      border: 1px solid var(--card-border);
+      border-radius: 14px;
+      padding: 10px 6px;
+      text-align: center;
+      background: rgba(255,255,255,0.02);
+      font-size: 0.74rem;
+      color: var(--muted);
+    }
+    .pet-slot.unlocked {
+      border-color: rgba(245,198,107,0.55);
+      background: rgba(245,198,107,0.08);
+      color: var(--text);
+    }
+    .pet-icon { font-size: 1.5rem; display: block; margin-bottom: 4px; }
+    .float-plus {
+      position: fixed;
+      font-weight: 800;
+      font-size: 1.25rem;
+      color: var(--gold-soft);
+      pointer-events: none;
+      animation: floatUp 0.65s ease-out forwards;
+      z-index: 99;
+    }
+    @keyframes floatUp {
+      0% { opacity: 1; transform: translate(-50%, 0) scale(1); }
+      100% { opacity: 0; transform: translate(-50%, -48px) scale(1.25); }
+    }
+  </style>
+</head>
+<body>
+  <main class="app">
+    <header>
+      <div class="title-wrap">
+        <h1>龍蛋計步・晶洞孵化</h1>
+        <p>搖晃手機或點擊龍蛋累積步數</p>
+      </div>
+      <div class="badge"><span class="dot" id="sensorDot"></span><span id="sensorText">待喚醒</span></div>
+    </header>
+
+    <section class="card">
+      <div class="egg-tabs" id="eggTabs">
+        <button class="egg-tab active" data-egg="crimson"><strong>赤焰銅金</strong>20 步</button>
+        <button class="egg-tab" data-egg="emerald"><strong>翡翠青苔</strong>100 步</button>
+        <button class="egg-tab" data-egg="frost"><strong>霜白岩殼</strong>300 步</button>
+      </div>
+    </section>
+
+    <section class="card stage">
+      <div class="step-readout">
+        <div class="step-num" id="stepNum">0</div>
+        <div class="step-target" id="stepTarget">目標 20 步孵化</div>
+      </div>
+
+      <button class="egg-btn" id="eggBtn" aria-label="點擊喚醒並搖動龍蛋">
+        <svg class="egg-svg" id="eggSvg" viewBox="0 0 220 245"></svg>
+      </button>
+      <div class="pedestal"></div>
+
+      <div class="progress-bar"><div class="progress-fill" id="progressFill"></div></div>
+      <div class="hatch-banner" id="hatchBanner">輕點龍蛋或下方按鈕，開始感應手機搖動</div>
+    </section>
+
+    <section class="card">
+      <button class="btn-primary" id="startSensorBtn">開始手機搖動計步</button>
+      <div class="btn-row">
+        <button class="btn-sub" id="simOneBtn">+1 模擬搖一下</button>
+        <button class="btn-sub" id="resetEggBtn">重新孵這顆蛋</button>
+      </div>
+
+      <div class="meter-wrap">
+        <div class="meter-label">
+          <span>即時加速度強度：<strong id="accVal">0.0</strong></span>
+          <span>靈敏度門檻：<strong id="thVal">12.5</strong></span>
+        </div>
+        <div class="meter-track">
+          <div class="meter-bar" id="meterBar"></div>
+          <div class="meter-threshold" id="meterThreshold"></div>
+        </div>
+        <input type="range" id="thresholdRange" min="6" max="24" step="0.5" value="12.5" />
+      </div>
+    </section>
+
+    <section class="card">
+      <h2 class="collection-title"><span>龍寶寶晶洞圖鑑</span><span id="collectCount">0 / 3</span></h2>
+      <div class="collection-grid" id="collectionGrid"></div>
+    </section>
+  </main>
+
+  <script>
+    // 動態注入 PWA Manifest 與圖示（免額外檔案即可加入主畫面）
+    (function setupPWA() {
+      const iconSvg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 192 192"><rect width="192" height="192" rx="42" fill="#18121f"/><ellipse cx="96" cy="100" rx="52" ry="66" fill="#8e3b2e"/><path d="M96 34 C128 34 148 70 148 104 C148 138 126 166 96 166 C66 166 44 138 44 104 C44 70 64 34 96 34 Z" fill="none" stroke="#f5c66b" stroke-width="5"/></svg>`;
+      const iconUrl = 'data:image/svg+xml;base64,' + btoa(iconSvg);
+      const manifest = {
+        name: '龍蛋計步・奇幻晶洞孵化',
+        short_name: '龍蛋計步',
+        start_url: './',
+        display: 'standalone',
+        background_color: '#120f16',
+        theme_color: '#141118',
+        icons: [{ src: iconUrl, sizes: '192x192', type: 'image/svg+xml' }]
+      };
+      const blob = new Blob([JSON.stringify(manifest)], { type: 'application/json' });
+      const link = document.createElement('link');
+      link.rel = 'manifest';
+      link.href = URL.createObjectURL(blob);
+      document.head.appendChild(link);
+    })();
+
+    const EGGS = {
+      crimson: {
+        name: '赤焰銅金蛋',
+        petName: '紫晶赤焰龍',
+        goal: 20,
+        top: '#5d2621',
+        mid: '#8f472e',
+        bot: '#c8b263',
+        scaleStroke: '#2b120e',
+        geodeOuter: '#5b2288',
+        geodeInner: '#d870ff',
+        petBody: '#c95238',
+        petBelly: '#f2c179',
+        eye: '#ffd447'
+      },
+      emerald: {
+        name: '翡翠青苔蛋',
+        petName: '翡翠森風龍',
+        goal: 100,
+        top: '#24473a',
+        mid: '#3e6e48',
+        bot: '#b2b95f',
+        scaleStroke: '#152921',
+        geodeOuter: '#0e6b62',
+        geodeInner: '#5ef2c8',
+        petBody: '#3ca374',
+        petBelly: '#d9efc0',
+        eye: '#ffe169'
+      },
+      frost: {
+        name: '霜白岩殼蛋',
+        petName: '紅曜霜翼龍',
+        goal: 300,
+        top: '#787266',
+        mid: '#a8a28f',
+        bot: '#d9d5b8',
+        scaleStroke: '#46423a',
+        geodeOuter: '#7d1e2b',
+        geodeInner: '#ff7373',
+        petBody: '#7c86d4',
+        petBelly: '#e6ecff',
+        eye: '#ffbe3d'
+      }
+    };
+
+    const STORAGE_KEY = 'dragon_geode_pwa_v1';
+    let state = {
+      activeEgg: 'crimson',
+      steps: { crimson: 0, emerald: 0, frost: 0 },
+      hatched: { crimson: false, emerald: false, frost: false },
+      threshold: 12.5
+    };
+
+    try {
+      const saved = JSON.parse(localStorage.getItem(STORAGE_KEY));
+      if (saved) state = { ...state, ...saved, steps: { ...state.steps, ...saved.steps }, hatched: { ...state.hatched, ...saved.hatched } };
+    } catch {}
+
+    const saveState = () => localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+
+    // Web Audio 合成清脆木魚與破蛋音效
+    let audioCtx = null;
+    function playTick(isHatch = false) {
+      try {
+        if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        osc.type = isHatch ? 'triangle' : 'sine';
+        osc.frequency.setValueAtTime(isHatch ? 520 : 340, audioCtx.currentTime);
+        osc.frequency.exponentialRampToValueAtTime(isHatch ? 880 : 190, audioCtx.currentTime + (isHatch ? 0.28 : 0.07));
+        gain.gain.setValueAtTime(isHatch ? 0.2 : 0.09, audioCtx.currentTime);
+        gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + (isHatch ? 0.35 : 0.09));
+        osc.connect(gain);
+        gain.connect(audioCtx.destination);
+        osc.start();
+        osc.stop(audioCtx.currentTime + (isHatch ? 0.36 : 0.1));
+      } catch {}
+    }
+
+    // 繪製寫實鱗片龍蛋 / 晶洞龍寶寶 SVG
+    function renderEggSvg() {
+      const svg = document.getElementById('eggSvg');
+      const egg = EGGS[state.activeEgg];
+      const curSteps = state.steps[state.activeEgg];
+      const pct = Math.min(1, curSteps / egg.goal);
+      const isHatched = state.hatched[state.activeEgg] || pct >= 1;
+
+      if (isHatched) {
+        svg.innerHTML = `
+          <defs>
+            <radialGradient id="geodeGrad" cx="50%" cy="46%" r="54%">
+              <stop offset="0%" stop-color="#fff2ff"/>
+              <stop offset="45%" stop-color="${egg.geodeInner}"/>
+              <stop offset="100%" stop-color="${egg.geodeOuter}"/>
+            </radialGradient>
+            <linearGradient id="shellGrad" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stop-color="${egg.mid}"/>
+              <stop offset="100%" stop-color="${egg.bot}"/>
+            </linearGradient>
+          </defs>
+          <!-- 晶洞外殼 -->
+          <path d="M110 26 C164 28 194 78 190 132 C186 186 156 218 110 218 C64 218 34 186 30 132 C26 78 56 28 110 26 Z" fill="url(#shellGrad)" stroke="${egg.scaleStroke}" stroke-width="4"/>
+          <path d="M110 40 C152 44 176 82 172 130 C168 172 146 196 110 196 C74 196 52 172 48 130 C44 82 68 44 110 40 Z" fill="url(#geodeGrad)" stroke="#ffffff55" stroke-width="3"/>
+          <!-- 晶洞結晶閃光 -->
+          <polygon points="74,64 86,52 94,74" fill="#ffffffaa"/>
+          <polygon points="140,62 152,78 132,84" fill="#ffffff99"/>
+          <polygon points="62,118 76,104 78,128" fill="#ffffff88"/>
+          <!-- 可愛龍寶寶 -->
+          <ellipse cx="110" cy="148" rx="40" ry="34" fill="${egg.petBody}"/>
+          <ellipse cx="110" cy="154" rx="22" ry="22" fill="${egg.petBelly}"/>
+          <!-- 頭與小角 -->
+          <polygon points="84,82 72,58 96,74" fill="${egg.petBelly}" stroke="${egg.scaleStroke}" stroke-width="1.5"/>
+          <polygon points="136,82 148,58 124,74" fill="${egg.petBelly}" stroke="${egg.scaleStroke}" stroke-width="1.5"/>
+          <circle cx="110" cy="108" r="36" fill="${egg.petBody}" stroke="${egg.scaleStroke}" stroke-width="2"/>
+          <!-- 大眼睛 -->
+          <ellipse cx="94" cy="105" rx="9" ry="11" fill="#18121a"/>
+          <ellipse cx="126" cy="105" rx="9" ry="11" fill="#18121a"/>
+          <circle cx="94" cy="105" r="5" fill="${egg.eye}"/>
+          <circle cx="126" cy="105" r="5" fill="${egg.eye}"/>
+          <circle cx="96" cy="101" r="2.6" fill="#fff"/>
+          <circle cx="128" cy="101" r="2.6" fill="#fff"/>
+          <!-- 微笑與腮紅 -->
+          <path d="M100 124 Q110 132 120 124" fill="none" stroke="#1c1112" stroke-width="3" stroke-linecap="round"/>
+          <ellipse cx="82" cy="118" rx="6" ry="3.5" fill="#ff9e9e55"/>
+          <ellipse cx="138" cy="118" rx="6" ry="3.5" fill="#ff9e9e55"/>
+          <!-- 破蛋下緣鋸齒 -->
+          <path d="M36 168 L58 156 L78 174 L98 158 L120 176 L142 158 L164 174 L184 162 C176 202 148 220 110 220 C72 220 44 202 36 168 Z" fill="url(#shellGrad)" stroke="${egg.scaleStroke}" stroke-width="3"/>
+        `;
+        return;
+      }
+
+      // 產生層層疊疊的寫實龍鱗
+      let scales = '';
+      const rows = 9;
+      for (let r = 0; r < rows; r++) {
+        const y = 44 + r * 19;
+        const count = r < 2 ? 5 : r < 7 ? 7 : 6;
+        const width = r < 2 ? 105 : r < 7 ? 148 : 122;
+        const startX = 110 - width / 2 + (r % 2 === 0 ? 0 : 8);
+        const stepX = width / count;
+        for (let c = 0; c < count; c++) {
+          const cx = startX + c * stepX + stepX / 2;
+          const color = r < 3 ? egg.top : r < 6 ? egg.mid : egg.bot;
+          scales += `<path d="M${cx - 13} ${y - 8} Q${cx} ${y + 18} ${cx + 13} ${y - 8} Q${cx} ${y - 16} ${cx - 13} ${y - 8} Z" fill="${color}" stroke="${egg.scaleStroke}" stroke-width="2" opacity="0.94"/>`;
+        }
+      }
+
+      const cracks = pct >= 0.65
+        ? `<path d="M110 48 L96 86 L118 112 L94 150 L122 184" fill="none" stroke="#fff3c4" stroke-width="3.5" stroke-linecap="round"/>`
+        : pct >= 0.35
+          ? `<path d="M112 58 L100 92 L120 114" fill="none" stroke="#ffe5ad" stroke-width="2.6" stroke-linecap="round"/>`
+          : '';
+
+      svg.innerHTML = `
+        <defs>
+          <clipPath id="eggClip">
+            <path d="M110 22 C156 24 186 78 186 132 C186 184 154 218 110 218 C66 218 34 184 34 132 C34 78 64 24 110 22 Z"/>
+          </clipPath>
+          <linearGradient id="eggBase" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stop-color="${egg.top}"/>
+            <stop offset="55%" stop-color="${egg.mid}"/>
+            <stop offset="100%" stop-color="${egg.bot}"/>
+          </linearGradient>
+        </defs>
+        <path d="M110 22 C156 24 186 78 186 132 C186 184 154 218 110 218 C66 218 34 184 34 132 C34 78 64 24 110 22 Z" fill="url(#eggBase)" stroke="${egg.scaleStroke}" stroke-width="4"/>
+        <g clip-path="url(#eggClip)">${scales}</g>
+        <ellipse cx="82" cy="86" rx="18" ry="38" fill="#ffffff" opacity="0.11" transform="rotate(-18 82 86)"/>
+        ${cracks}
+      `;
+    }
+
+    function updateUI(bumped = false) {
+      const egg = EGGS[state.activeEgg];
+      const cur = state.steps[state.activeEgg];
+      const pct = Math.min(100, Math.round((cur / egg.goal) * 100));
+
+      const numEl = document.getElementById('stepNum');
+      numEl.textContent = cur;
+      if (bumped) {
+        numEl.classList.remove('bump');
+        void numEl.offsetWidth;
+        numEl.classList.add('bump');
+        setTimeout(() => numEl.classList.remove('bump'), 160);
+      }
+
+      document.getElementById('stepTarget').textContent = state.hatched[state.activeEgg]
+        ? `已孵化出「${egg.petName}」`
+        : `目標 ${egg.goal} 步孵化（${pct}%）`;
+      document.getElementById('progressFill').style.width = `${pct}%`;
+      document.getElementById('hatchBanner').tex
