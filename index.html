@@ -2,423 +2,697 @@
 <html lang="zh-Hant">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
-  <meta name="theme-color" content="#141118" />
-  <meta name="apple-mobile-web-app-capable" content="yes" />
-  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-  <meta name="apple-mobile-web-app-title" content="龍蛋計步" />
-  <title>龍蛋計步・奇幻晶洞孵化</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="theme-color" content="#140f26" />
+  <title>龍蛋計步・晶洞孵化</title>
   <style>
     :root {
-      --bg: #120f16;
-      --card: #1d1824;
-      --card-border: rgba(255, 224, 178, 0.14);
-      --gold: #f5c66b;
-      --gold-soft: #ffe5ad;
-      --text: #f7f1e7;
-      --muted: #b3a7bc;
-      --ok: #5be0a0;
-      --warn: #ff7b6b;
+      --bg-deep: #0e0a1c;
+      --bg-glow: #28194a;
+      --card-bg: rgba(255, 255, 255, 0.06);
+      --card-border: rgba(255, 255, 255, 0.14);
+      --accent: #c084fc;
+      --accent-gold: #f6c453;
+      --text-main: #f8f5ff;
+      --text-sub: #b8aed1;
     }
-    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+      user-select: none;
+    }
+
     body {
       margin: 0;
-      min-height: 100dvh;
-      font-family: -apple-system, BlinkMacSystemFont, "Noto Sans TC", "PingFang TC", sans-serif;
-      background: radial-gradient(circle at 50% 0%, #2a2033 0%, #120f16 62%);
-      color: var(--text);
+      min-height: 100vh;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Noto Sans TC", "PingFang TC", sans-serif;
+      color: var(--text-main);
+      background:
+        radial-gradient(circle at 50% 18%, rgba(168, 85, 247, 0.28), transparent 46%),
+        radial-gradient(circle at 80% 70%, rgba(246, 196, 83, 0.12), transparent 40%),
+        linear-gradient(180deg, #16102b 0%, var(--bg-deep) 100%);
       display: flex;
       flex-direction: column;
       align-items: center;
-      padding: max(16px, env(safe-area-inset-top)) 16px max(24px, env(safe-area-inset-bottom));
+      padding: 18px 14px 36px;
+      overflow-x: hidden;
     }
-    .app { width: 100%; max-width: 440px; display: flex; flex-direction: column; gap: 14px; }
-    header { display: flex; justify-content: space-between; align-items: center; padding: 4px 2px; }
-    .title-wrap h1 { margin: 0; font-size: 1.2rem; color: var(--gold-soft); }
-    .title-wrap p { margin: 2px 0 0; font-size: 0.78rem; color: var(--muted); }
-    .badge {
-      font-size: 0.72rem; padding: 5px 10px; border-radius: 999px;
-      border: 1px solid var(--card-border); background: rgba(255,255,255,0.04);
-      color: var(--muted); display: flex; align-items: center; gap: 6px;
+
+    .app {
+      width: 100%;
+      max-width: 440px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
     }
-    .dot { width: 8px; height: 8px; border-radius: 50%; background: #7c7287; transition: 0.15s; }
-    .dot.active { background: var(--ok); box-shadow: 0 0 8px var(--ok); }
-    .dot.pulse { transform: scale(1.6); background: var(--gold); box-shadow: 0 0 12px var(--gold); }
-    .card {
-      background: var(--card); border: 1px solid var(--card-border);
-      border-radius: 22px; padding: 16px; box-shadow: 0 12px 30px rgba(0,0,0,0.38);
+
+    header {
+      text-align: center;
+      padding: 4px 0 2px;
     }
-    .egg-tabs { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
-    .egg-tab {
-      border: 1px solid var(--card-border); background: rgba(255,255,255,0.03);
-      color: var(--muted); border-radius: 14px; padding: 9px 6px; font-size: 0.78rem; cursor: pointer;
+
+    header h1 {
+      margin: 0;
+      font-size: 1.35rem;
+      letter-spacing: 0.06em;
+      background: linear-gradient(90deg, #f8e3a1, #d8b4fe);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
     }
-    .egg-tab strong { display: block; color: var(--text); font-size: 0.82rem; margin-bottom: 2px; }
-    .egg-tab.active {
-      border-color: var(--gold);
-      background: linear-gradient(180deg, rgba(245,198,107,0.18), rgba(245,198,107,0.05));
-      color: var(--gold-soft);
+
+    header p {
+      margin: 4px 0 0;
+      font-size: 0.85rem;
+      color: var(--text-sub);
     }
-    .stage { position: relative; display: flex; flex-direction: column; align-items: center; padding: 14px 12px 18px; }
+
+    /* Stage */
+    .stage-card {
+      position: relative;
+      background: var(--card-bg);
+      border: 1px solid var(--card-border);
+      border-radius: 26px;
+      padding: 18px 14px 20px;
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      box-shadow: 0 18px 42px rgba(0, 0, 0, 0.45);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      overflow: hidden;
+    }
+
+    .status-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 5px 12px;
+      border-radius: 999px;
+      font-size: 0.78rem;
+      font-weight: 600;
+      background: rgba(192, 132, 252, 0.16);
+      border: 1px solid rgba(192, 132, 252, 0.35);
+      color: #e9d5ff;
+      margin-bottom: 6px;
+    }
+
+    .sprite-stage {
+      position: relative;
+      width: 280px;
+      height: 280px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      touch-action: manipulation;
+    }
+
+    .sprite-glow {
+      position: absolute;
+      width: 200px;
+      height: 200px;
+      border-radius: 50%;
+      background: radial-gradient(circle, rgba(192, 132, 252, 0.38) 0%, rgba(246, 196, 83, 0.14) 45%, transparent 72%);
+      filter: blur(14px);
+      z-index: 0;
+      animation: glowPulse 3.2s ease-in-out infinite;
+    }
+
+    .sprite-base {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+      z-index: 1;
+      opacity: 0.92;
+      pointer-events: none;
+    }
+
+    .sprite-main {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+      z-index: 2;
+      transform-origin: 50% 82%;
+      transition: transform 0.16s cubic-bezier(0.22, 1, 0.36, 1), filter 0.2s ease;
+      filter: drop-shadow(0 12px 18px rgba(0, 0, 0, 0.45));
+      will-change: transform;
+    }
+
+    .sprite-fallback {
+      position: relative;
+      z-index: 2;
+      width: 210px;
+      height: 210px;
+      border-radius: 22px;
+      border: 2px dashed rgba(216, 180, 254, 0.45);
+      background: rgba(15, 10, 30, 0.65);
+      display: none;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      padding: 16px;
+      color: var(--text-sub);
+      font-size: 0.85rem;
+      gap: 6px;
+    }
+
+    .sprite-fallback .emoji {
+      font-size: 3rem;
+      line-height: 1.1;
+    }
+
+    .sprite-fallback code {
+      color: var(--accent-gold);
+      font-size: 0.78rem;
+      word-break: break-all;
+    }
+
+    /* Animations */
+    .anim-breathe {
+      animation: breathe 3s ease-in-out infinite;
+    }
+
+    .anim-egg-wobble {
+      animation: eggWobble 0.65s ease-in-out;
+    }
+
+    .anim-egg-cracked {
+      animation: crackedPulse 2.4s ease-in-out infinite;
+    }
+
+    .anim-press {
+      transform: scale(1.06, 0.87) translateY(8px) !important;
+      animation: none !important;
+    }
+
+    .anim-happy {
+      animation: happyJump 0.58s cubic-bezier(0.22, 1, 0.36, 1) forwards !important;
+    }
+
+    @keyframes glowPulse {
+      0%, 100% { transform: scale(0.95); opacity: 0.75; }
+      50% { transform: scale(1.1); opacity: 1; }
+    }
+
+    @keyframes breathe {
+      0%, 100% { transform: translateY(0) scale(1, 1); }
+      50% { transform: translateY(-5px) scale(1.01, 1.025); }
+    }
+
+    @keyframes crackedPulse {
+      0%, 100% { transform: scale(1) rotate(0deg); filter: drop-shadow(0 12px 18px rgba(0,0,0,0.45)); }
+      50% { transform: scale(1.02) rotate(1.2deg); filter: drop-shadow(0 12px 24px rgba(192,132,252,0.55)); }
+    }
+
+    @keyframes eggWobble {
+      0% { transform: rotate(0deg); }
+      20% { transform: rotate(-13deg); }
+      45% { transform: rotate(12deg); }
+      68% { transform: rotate(-8deg); }
+      85% { transform: rotate(5deg); }
+      100% { transform: rotate(0deg); }
+    }
+
+    @keyframes happyJump {
+      0% { transform: translateY(6px) scale(1.05, 0.9); }
+      40% { transform: translateY(-26px) scale(0.95, 1.1); }
+      72% { transform: translateY(0) scale(1.04, 0.96); }
+      100% { transform: translateY(0) scale(1, 1); }
+    }
+
+    /* Particles */
+    .particle {
+      position: absolute;
+      z-index: 4;
+      pointer-events: none;
+      font-size: 1.25rem;
+      animation: particleFly 0.85s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    }
+
+    @keyframes particleFly {
+      0% {
+        opacity: 1;
+        transform: translate(0, 0) scale(0.6) rotate(0deg);
+      }
+      100% {
+        opacity: 0;
+        transform: translate(var(--tx), var(--ty)) scale(1.25) rotate(var(--rot));
+      }
+    }
+
+    .hint-text {
+      margin-top: 6px;
+      font-size: 0.8rem;
+      color: var(--text-sub);
+    }
+
+    /* Step Counter Card */
+    .panel {
+      background: var(--card-bg);
+      border: 1px solid var(--card-border);
+      border-radius: 20px;
+      padding: 16px;
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+    }
+
+    .step-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      margin-bottom: 10px;
+    }
+
     .step-num {
-      font-size: 3rem; font-weight: 800; line-height: 1; color: var(--gold-soft);
-      transition: transform 0.14s ease; display: inline-block;
+      font-size: 2.1rem;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      color: #fff;
     }
-    .step-num.bump { transform: scale(1.22); color: #fff4d2; }
-    .step-target { font-size: 0.84rem; color: var(--muted); margin-top: 4px; text-align: center; }
-    .egg-btn {
-      background: transparent; border: none; padding: 0; cursor: pointer;
-      width: 220px; height: 245px; display: flex; align-items: center; justify-content: center;
+
+    .step-num span {
+      font-size: 0.92rem;
+      font-weight: 500;
+      color: var(--text-sub);
+      margin-left: 4px;
     }
-    .egg-svg { width: 210px; height: 235px; filter: drop-shadow(0 18px 24px rgba(0,0,0,0.62)); transform-origin: 50% 82%; }
-    @keyframes wobble {
-      0% { transform: rotate(0deg) scale(1); }
-      20% { transform: rotate(-9deg) scale(1.03); }
-      45% { transform: rotate(8deg) scale(1.04); }
-      70% { transform: rotate(-4deg) scale(1.01); }
-      100% { transform: rotate(0deg) scale(1); }
+
+    .step-goal {
+      font-size: 0.82rem;
+      color: var(--accent-gold);
+      font-weight: 600;
     }
-    .wobble { animation: wobble 0.36s ease-out; }
-    .pedestal {
-      width: 196px; height: 20px; margin-top: -18px; border-radius: 8px;
-      background: linear-gradient(180deg, #6e4529 0%, #3d2415 100%);
-      border: 1px solid rgba(255,214,165,0.25);
+
+    .progress-track {
+      width: 100%;
+      height: 12px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.1);
+      overflow: hidden;
+      margin-bottom: 10px;
     }
-    .progress-bar { width: 100%; height: 10px; border-radius: 999px; background: rgba(255,255,255,0.08); overflow: hidden; margin-top: 14px; }
-    .progress-fill { height: 100%; width: 0%; border-radius: 999px; background: linear-gradient(90deg, #c95f3c, #f5c66b); transition: width 0.2s ease; }
-    .hatch-banner { margin-top: 12px; text-align: center; font-size: 0.9rem; color: var(--gold-soft); min-height: 22px; }
-    .btn-primary {
-      width: 100%; border: none; border-radius: 16px; padding: 14px 16px; font-size: 1rem; font-weight: 700;
-      color: #1c130a; background: linear-gradient(135deg, #ffe08a 0%, #e6a94b 100%); cursor: pointer;
+
+    .progress-fill {
+      height: 100%;
+      width: 0%;
+      border-radius: 999px;
+      background: linear-gradient(90deg, #a855f7, #f6c453);
+      transition: width 0.35s ease;
     }
-    .btn-row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 10px; }
-    .btn-sub {
-      border: 1px solid var(--card-border); border-radius: 12px; padding: 10px; font-size: 0.85rem;
-      font-weight: 600; background: rgba(255,255,255,0.05); color: var(--text); cursor: pointer;
+
+    .stage-ticks {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.72rem;
+      color: var(--text-sub);
     }
-    .meter-wrap { margin-top: 12px; padding-top: 12px; border-top: 1px solid rgba(255,255,255,0.07); }
-    .meter-label { display: flex; justify-content: space-between; font-size: 0.76rem; color: var(--muted); margin-bottom: 6px; }
-    .meter-track { position: relative; height: 12px; border-radius: 999px; background: rgba(255,255,255,0.08); overflow: hidden; }
-    .meter-bar { height: 100%; width: 0%; background: linear-gradient(90deg, #5be0a0, #f5c66b, #ff6d5a); transition: width 0.06s linear; }
-    .meter-threshold { position: absolute; top: 0; bottom: 0; width: 3px; background: #ff4d4f; left: 48%; }
-    input[type="range"] { width: 100%; margin-top: 10px; accent-color: var(--gold); }
-    .diag { margin-top: 8px; font-size: 0.72rem; color: var(--muted); word-break: break-all; }
-    .collection-title { font-size: 0.86rem; color: var(--gold-soft); margin: 0 0 10px; display: flex; justify-content: space-between; }
-    .collection-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
-    .pet-slot { border: 1px solid var(--card-border); border-radius: 14px; padding: 10px 6px; text-align: center; background: rgba(255,255,255,0.02); font-size: 0.74rem; color: var(--muted); }
-    .pet-slot.unlocked { border-color: rgba(245,198,107,0.55); background: rgba(245,198,107,0.08); color: var(--text); }
-    .pet-icon { font-size: 1.5rem; display: block; margin-bottom: 4px; }
-    .float-plus { position: fixed; font-weight: 800; font-size: 1.25rem; color: var(--gold-soft); pointer-events: none; animation: floatUp 0.65s ease-out forwards; z-index: 99; }
-    @keyframes floatUp { 0% { opacity: 1; transform: translate(-50%, 0); } 100% { opacity: 0; transform: translate(-50%, -48px); } }
+
+    .btn-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 8px;
+      margin-top: 12px;
+    }
+
+    button {
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      background: rgba(255, 255, 255, 0.08);
+      color: var(--text-main);
+      border-radius: 12px;
+      padding: 10px 6px;
+      font-size: 0.82rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background 0.15s ease, transform 0.1s ease;
+    }
+
+    button:active {
+      transform: scale(0.95);
+      background: rgba(192, 132, 252, 0.28);
+    }
+
+    button.primary {
+      width: 100%;
+      margin-top: 10px;
+      padding: 11px 12px;
+      background: linear-gradient(90deg, #7e22ce, #a855f7);
+      border-color: rgba(216, 180, 254, 0.45);
+      font-size: 0.88rem;
+    }
+
+    button.primary.active {
+      background: linear-gradient(90deg, #0f766e, #14b8a6);
+    }
+
+    /* Asset Inspection Bar */
+    .panel-title {
+      font-size: 0.84rem;
+      font-weight: 700;
+      color: #e9d5ff;
+      margin: 0 0 10px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .panel-title small {
+      font-weight: 400;
+      color: var(--text-sub);
+    }
+
+    .inspect-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 7px;
+    }
+
+    .inspect-grid button {
+      font-size: 0.75rem;
+      padding: 8px 4px;
+    }
+
+    .inspect-grid button.selected {
+      background: rgba(246, 196, 83, 0.22);
+      border-color: rgba(246, 196, 83, 0.65);
+      color: #fde68a;
+    }
   </style>
 </head>
 <body>
-  <main class="app">
+  <div class="app">
     <header>
-      <div class="title-wrap">
-        <h1>龍蛋計步・晶洞孵化</h1>
-        <p>搖晃手機或點擊龍蛋累積步數（冷卻 420ms）</p>
-      </div>
-      <div class="badge"><span class="dot" id="sensorDot"></span><span id="sensorText">初始化中</span></div>
+      <h1>龍蛋計步・晶洞孵化</h1>
+      <p>點按公仔互動，累積步數見證紫金小龍破殼</p>
     </header>
 
-    <section class="card">
-      <div class="egg-tabs">
-        <button class="egg-tab active" data-egg="crimson"><strong>赤焰銅金</strong>20 步</button>
-        <button class="egg-tab" data-egg="emerald"><strong>翡翠青苔</strong>100 步</button>
-        <button class="egg-tab" data-egg="frost"><strong>霜白岩殼</strong>300 步</button>
-      </div>
-    </section>
+    <section class="stage-card">
+      <div class="status-badge" id="statusBadge">🥚 階段：完整龍蛋</div>
 
-    <section class="card stage">
-      <div class="step-num" id="stepNum">0</div>
-      <div class="step-target" id="stepTarget">目標 20 步孵化</div>
-      <button class="egg-btn" id="eggBtn" aria-label="點擊喚醒並搖動龍蛋">
-        <svg class="egg-svg" id="eggSvg" viewBox="0 0 220 245"></svg>
-      </button>
-      <div class="pedestal"></div>
-      <div class="progress-bar"><div class="progress-fill" id="progressFill"></div></div>
-      <div class="hatch-banner" id="hatchBanner">搖晃手機即可累積步數</div>
-    </section>
-
-    <section class="card">
-      <button class="btn-primary" id="startSensorBtn">重新啟動 / 授權搖動感測</button>
-      <div class="btn-row">
-        <button class="btn-sub" id="simOneBtn">+1 模擬搖一下</button>
-        <button class="btn-sub" id="resetEggBtn">重新孵這顆蛋</button>
-      </div>
-      <div class="meter-wrap">
-        <div class="meter-label">
-          <span>即時加速度：<strong id="accVal">0.0</strong></span>
-          <span>門檻：<strong id="thVal">12.5</strong></span>
+      <div class="sprite-stage" id="spriteStage" aria-label="互動龍蛋公仔">
+        <div class="sprite-glow"></div>
+        <img class="sprite-base" id="baseImg" src="assets/dragon/geode-base.png" alt="晶洞底座" onerror="this.style.display='none'" />
+        <img class="sprite-main anim-breathe" id="mainImg" src="assets/dragon/egg-intact.png" alt="龍蛋公仔" />
+        <div class="sprite-fallback" id="fallbackBox">
+          <div class="emoji" id="fallbackEmoji">🥚</div>
+          <div id="fallbackLabel">尚未找到圖片</div>
+          <code id="fallbackPath">assets/dragon/egg-intact.png</code>
         </div>
-        <div class="meter-track">
-          <div class="meter-bar" id="meterBar"></div>
-          <div class="meter-threshold" id="meterThreshold"></div>
-        </div>
-        <input type="range" id="thresholdRange" min="4" max="24" step="0.5" value="12.5" />
-        <div class="diag" id="diagText">感測器狀態：等待事件...</div>
+      </div>
+
+      <div class="hint-text" id="hintText">點一下龍蛋搖晃加速感應，200 步出現裂紋，300 步破殼！</div>
+    </section>
+
+    <section class="panel">
+      <div class="step-row">
+        <div class="step-num" id="stepCount">0<span>步</span></div>
+        <div class="step-goal" id="stepGoal">距離裂紋還有 200 步</div>
+      </div>
+      <div class="progress-track">
+        <div class="progress-fill" id="progressFill"></div>
+      </div>
+      <div class="stage-ticks">
+        <span>0 完整</span>
+        <span>200 裂紋</span>
+        <span>300 孵化</span>
+      </div>
+
+      <button class="primary" id="sensorBtn">開啟手機計步感應</button>
+
+      <div class="btn-grid">
+        <button onclick="addSteps(10)">+10 步</button>
+        <button onclick="addSteps(50)">+50 步</button>
+        <button onclick="addSteps(100)">+100 步</button>
+        <button onclick="resetSteps()">重置</button>
       </div>
     </section>
 
-    <section class="card">
-      <h2 class="collection-title"><span>龍寶寶晶洞圖鑑</span><span id="collectCount">0 / 3</span></h2>
-      <div class="collection-grid" id="collectionGrid"></div>
+    <section class="panel">
+      <h2 class="panel-title">
+        快速驗收動作
+        <small id="inspectState">自動模式</small>
+      </h2>
+      <div class="inspect-grid" id="inspectGrid"></div>
     </section>
-  </main>
+  </div>
 
   <script>
-    (function setupPWA() {
-      try {
-        const iconSvg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 192 192"><rect width="192" height="192" rx="42" fill="#18121f"/><ellipse cx="96" cy="104" rx="50" ry="64" fill="#8e3b2e" stroke="#f5c66b" stroke-width="6"/></svg>`;
-        const blob = new Blob([JSON.stringify({
-          name: '龍蛋計步・奇幻晶洞孵化',
-          short_name: '龍蛋計步',
-          start_url: './',
-          display: 'standalone',
-          background_color: '#120f16',
-          theme_color: '#141118',
-          icons: [{ src: 'data:image/svg+xml;base64,' + btoa(iconSvg), sizes: '192x192', type: 'image/svg+xml' }]
-        })], { type: 'application/json' });
-        const link = document.createElement('link');
-        link.rel = 'manifest';
-        link.href = URL.createObjectURL(blob);
-        document.head.appendChild(link);
-      } catch {}
-    })();
+    const ASSET_DIR = 'assets/dragon/';
+    const STORAGE_KEY = 'dragon_geode_steps_v1';
 
-    const EGGS = {
-      crimson: { name: '赤焰銅金蛋', petName: '紫晶赤焰龍', goal: 20, top: '#5d2621', mid: '#8f472e', bot: '#c8b263', stroke: '#2b120e', gOut: '#5b2288', gIn: '#d870ff', body: '#c95238', belly: '#f2c179', eye: '#ffd447' },
-      emerald: { name: '翡翠青苔蛋', petName: '翡翠森風龍', goal: 100, top: '#24473a', mid: '#3e6e48', bot: '#b2b95f', stroke: '#152921', gOut: '#0e6b62', gIn: '#5ef2c8', body: '#3ca374', belly: '#d9efc0', eye: '#ffe169' },
-      frost:   { name: '霜白岩殼蛋', petName: '紅曜霜翼龍', goal: 300, top: '#787266', mid: '#a8a28f', bot: '#d9d5b8', stroke: '#46423a', gOut: '#7d1e2b', gIn: '#ff7373', body: '#7c86d4', belly: '#e6ecff', eye: '#ffbe3d' }
-    };
+    const ASSETS = [
+      { key: 'geode-base', label: '晶洞底座', emoji: '💎' },
+      { key: 'egg-intact', label: '完整龍蛋', emoji: '🥚' },
+      { key: 'egg-cracked', label: '裂紋龍蛋', emoji: '✨' },
+      { key: 'dragon-idle', label: '待機探頭', emoji: '🐉' },
+      { key: 'dragon-press', label: '按壓蹲低', emoji: '🤏' },
+      { key: 'dragon-happy', label: '彈跳歡呼', emoji: '🎉' },
+      { key: 'dragon-look-left', label: '向左張望', emoji: '👀' },
+      { key: 'dragon-look-right', label: '向右張望', emoji: '👀' },
+      { key: 'dragon-wink', label: '雙眼瞇笑', emoji: '😊' }
+    ];
 
-    const STORAGE_KEY = 'dragon_geode_pwa_v2';
-    let state = { activeEgg: 'crimson', steps: { crimson: 0, emerald: 0, frost: 0 }, hatched: { crimson: false, emerald: false, frost: false }, threshold: 12.5 };
-    try {
-      const saved = JSON.parse(localStorage.getItem(STORAGE_KEY) || 'null');
-      if (saved) state = { ...state, ...saved, steps: { ...state.steps, ...(saved.steps || {}) }, hatched: { ...state.hatched, ...(saved.hatched || {}) } };
-    } catch {}
-    const saveState = () => { try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch {} };
+    const stage = document.getElementById('spriteStage');
+    const baseImg = document.getElementById('baseImg');
+    const mainImg = document.getElementById('mainImg');
+    const fallbackBox = document.getElementById('fallbackBox');
+    const fallbackEmoji = document.getElementById('fallbackEmoji');
+    const fallbackLabel = document.getElementById('fallbackLabel');
+    const fallbackPath = document.getElementById('fallbackPath');
+    const statusBadge = document.getElementById('statusBadge');
+    const hintText = document.getElementById('hintText');
+    const stepCountEl = document.getElementById('stepCount');
+    const stepGoalEl = document.getElementById('stepGoal');
+    const progressFill = document.getElementById('progressFill');
+    const sensorBtn = document.getElementById('sensorBtn');
+    const inspectGrid = document.getElementById('inspectGrid');
+    const inspectState = document.getElementById('inspectState');
 
-    function setDiag(msg) {
-      const el = document.getElementById('diagText');
-      if (el) el.textContent = msg;
-    }
-
-    let audioCtx = null;
-    function playTick(isHatch = false) {
-      try {
-        if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
-        const osc = audioCtx.createOscillator();
-        const gain = audioCtx.createGain();
-        osc.type = isHatch ? 'triangle' : 'sine';
-        osc.frequency.setValueAtTime(isHatch ? 520 : 340, audioCtx.currentTime);
-        osc.frequency.exponentialRampToValueAtTime(isHatch ? 880 : 190, audioCtx.currentTime + (isHatch ? 0.28 : 0.07));
-        gain.gain.setValueAtTime(isHatch ? 0.2 : 0.09, audioCtx.currentTime);
-        gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + (isHatch ? 0.35 : 0.09));
-        osc.connect(gain); gain.connect(audioCtx.destination);
-        osc.start(); osc.stop(audioCtx.currentTime + (isHatch ? 0.36 : 0.1));
-      } catch {}
-    }
-
-    function renderEggSvg() {
-      const svg = document.getElementById('eggSvg');
-      const egg = EGGS[state.activeEgg];
-      const pct = Math.min(1, state.steps[state.activeEgg] / egg.goal);
-      const isHatched = state.hatched[state.activeEgg] || pct >= 1;
-
-      if (isHatched) {
-        svg.innerHTML = `
-          <defs>
-            <radialGradient id="gGrad" cx="50%" cy="46%" r="54%">
-              <stop offset="0%" stop-color="#fff2ff"/><stop offset="45%" stop-color="${egg.gIn}"/><stop offset="100%" stop-color="${egg.gOut}"/>
-            </radialGradient>
-            <linearGradient id="sGrad" x1="0" y1="0" x2="0" y2="1">
-              <stop offset="0%" stop-color="${egg.mid}"/><stop offset="100%" stop-color="${egg.bot}"/>
-            </linearGradient>
-          </defs>
-          <path d="M110 26 C164 28 194 78 190 132 C186 186 156 218 110 218 C64 218 34 186 30 132 C26 78 56 28 110 26 Z" fill="url(#sGrad)" stroke="${egg.stroke}" stroke-width="4"/>
-          <path d="M110 40 C152 44 176 82 172 130 C168 172 146 196 110 196 C74 196 52 172 48 130 C44 82 68 44 110 40 Z" fill="url(#gGrad)" stroke="#ffffff55" stroke-width="3"/>
-          <ellipse cx="110" cy="148" rx="40" ry="34" fill="${egg.body}"/>
-          <ellipse cx="110" cy="154" rx="22" ry="22" fill="${egg.belly}"/>
-          <polygon points="84,82 72,58 96,74" fill="${egg.belly}"/>
-          <polygon points="136,82 148,58 124,74" fill="${egg.belly}"/>
-          <circle cx="110" cy="108" r="36" fill="${egg.body}" stroke="${egg.stroke}" stroke-width="2"/>
-          <circle cx="94" cy="105" r="8" fill="#18121a"/><circle cx="126" cy="105" r="8" fill="#18121a"/>
-          <circle cx="94" cy="105" r="4.5" fill="${egg.eye}"/><circle cx="126" cy="105" r="4.5" fill="${egg.eye}"/>
-          <circle cx="96" cy="102" r="2.2" fill="#fff"/><circle cx="128" cy="102" r="2.2" fill="#fff"/>
-          <path d="M100 124 Q110 132 120 124" fill="none" stroke="#1c1112" stroke-width="3" stroke-linecap="round"/>
-          <path d="M36 168 L58 156 L78 174 L98 158 L120 176 L142 158 L164 174 L184 162 C176 202 148 220 110 220 C72 220 44 202 36 168 Z" fill="url(#sGrad)" stroke="${egg.stroke}" stroke-width="3"/>
-        `;
-        return;
-      }
-
-      let scales = '';
-      for (let r = 0; r < 9; r++) {
-        const y = 44 + r * 19;
-        const count = r < 2 ? 5 : r < 7 ? 7 : 6;
-        const width = r < 2 ? 105 : r < 7 ? 148 : 122;
-        const startX = 110 - width / 2 + (r % 2 === 0 ? 0 : 8);
-        const stepX = width / count;
-        for (let c = 0; c < count; c++) {
-          const cx = startX + c * stepX + stepX / 2;
-          const color = r < 3 ? egg.top : r < 6 ? egg.mid : egg.bot;
-          scales += `<ellipse cx="${cx.toFixed(1)}" cy="${y}" rx="12" ry="9" fill="${color}" stroke="${egg.stroke}" stroke-width="1.8" opacity="0.92"/>`;
-        }
-      }
-
-      const cracks = pct >= 0.65
-        ? `<path d="M110 48 L96 86 L118 112 L94 150 L122 184" fill="none" stroke="#fff3c4" stroke-width="3.5" stroke-linecap="round"/>`
-        : pct >= 0.35
-          ? `<path d="M112 58 L100 92 L120 114" fill="none" stroke="#ffe5ad" stroke-width="2.6" stroke-linecap="round"/>`
-          : '';
-
-      svg.innerHTML = `
-        <defs>
-          <clipPath id="eggClip"><path d="M110 22 C156 24 186 78 186 132 C186 184 154 218 110 218 C66 218 34 184 34 132 C34 78 64 24 110 22 Z"/></clipPath>
-          <linearGradient id="eggBase" x1="0" y1="0" x2="0" y2="1">
-            <stop offset="0%" stop-color="${egg.top}"/><stop offset="55%" stop-color="${egg.mid}"/><stop offset="100%" stop-color="${egg.bot}"/>
-          </linearGradient>
-        </defs>
-        <path d="M110 22 C156 24 186 78 186 132 C186 184 154 218 110 218 C66 218 34 184 34 132 C34 78 64 24 110 22 Z" fill="url(#eggBase)" stroke="${egg.stroke}" stroke-width="4"/>
-        <g clip-path="url(#eggClip)">${scales}</g>
-        <ellipse cx="82" cy="86" rx="18" ry="38" fill="#ffffff" opacity="0.12" transform="rotate(-18 82 86)"/>
-        ${cracks}
-      `;
-    }
-
-    function updateUI(bumped = false) {
-      const egg = EGGS[state.activeEgg];
-      const cur = state.steps[state.activeEgg];
-      const pct = Math.min(100, Math.round((cur / egg.goal) * 100));
-      const numEl = document.getElementById('stepNum');
-      numEl.textContent = cur;
-      if (bumped) {
-        numEl.classList.remove('bump'); void numEl.offsetWidth; numEl.classList.add('bump');
-        setTimeout(() => numEl.classList.remove('bump'), 160);
-      }
-      document.getElementById('stepTarget').textContent = state.hatched[state.activeEgg] ? `已孵化出「${egg.petName}」` : `目標 ${egg.goal} 步孵化（${pct}%）`;
-      document.getElementById('progressFill').style.width = `${pct}%`;
-      document.getElementById('hatchBanner').textContent = state.hatched[state.activeEgg] ? `恭喜！「${egg.petName}」已在晶洞中甦醒！` : '搖晃手機或點龍蛋累積步數';
-      document.querySelectorAll('.egg-tab').forEach(btn => btn.classList.toggle('active', btn.dataset.egg === state.activeEgg));
-
-      const keys = Object.keys(EGGS);
-      let unlocked = 0;
-      document.getElementById('collectionGrid').innerHTML = keys.map(k => {
-        const u = state.hatched[k]; if (u) unlocked++;
-        return `<div class="pet-slot ${u ? 'unlocked' : ''}"><span class="pet-icon">${u ? '🐉' : '🥚'}</span>${u ? EGGS[k].petName : '未孵化'}</div>`;
-      }).join('');
-      document.getElementById('collectCount').textContent = `${unlocked} / 3`;
-      document.getElementById('thVal').textContent = Number(state.threshold).toFixed(1);
-      document.getElementById('thresholdRange').value = state.threshold;
-      document.getElementById('meterThreshold').style.left = `${Math.min(96, (state.threshold / 26) * 100)}%`;
-      renderEggSvg();
-    }
-
-    function addStep(clientX, clientY) {
-      const key = state.activeEgg, egg = EGGS[key], wasHatched = state.hatched[key];
-      state.steps[key] += 1;
-      if (state.steps[key] >= egg.goal && !wasHatched) { state.hatched[key] = true; playTick(true); }
-      else { playTick(false); }
-      saveState();
-
-      const svg = document.getElementById('eggSvg');
-      svg.classList.remove('wobble'); void svg.offsetWidth; svg.classList.add('wobble');
-      const dot = document.getElementById('sensorDot');
-      dot.classList.add('pulse'); setTimeout(() => dot.classList.remove('pulse'), 180);
-
-      const rect = svg.getBoundingClientRect();
-      const plus = document.createElement('div');
-      plus.className = 'float-plus';
-      plus.textContent = '+1 步';
-      plus.style.left = `${clientX || rect.left + rect.width / 2}px`;
-      plus.style.top = `${clientY || rect.top + rect.height / 2}px`;
-      document.body.appendChild(plus);
-      setTimeout(() => plus.remove(), 650);
-      updateUI(true);
-    }
-
+    let steps = Math.max(0, parseInt(localStorage.getItem(STORAGE_KEY) || '0', 10) || 0);
+    let currentAsset = 'egg-intact';
+    let inspectMode = false;
+    let idleTimer = null;
+    let happyTimer = null;
+    let sensorActive = false;
+    let lastAccel = null;
     let lastStepTime = 0;
-    let lastActiveTime = Date.now();
-    let hiddenAt = null;
-    let eventCount = 0;
-    function handleMotion(e) {
-      eventCount++;
-      const acc = e.accelerationIncludingGravity || e.acceleration;
-      if (!acc) { setDiag(`收到事件 #${eventCount}，但無加速度資料`); return; }
-      const x = acc.x || 0, y = acc.y || 0, z = acc.z || 0;
-      const mag = Math.sqrt(x * x + y * y + z * z);
-      const dynamicAcc = (e.acceleration && e.acceleration.x !== null) ? mag : Math.abs(mag - 9.81);
 
-      document.getElementById('accVal').textContent = dynamicAcc.toFixed(1);
-      document.getElementById('meterBar').style.width = `${Math.min(100, (dynamicAcc / 26) * 100)}%`;
-      document.getElementById('sensorDot').classList.add('active');
-      document.getElementById('sensorText').textContent = '感測中';
-      setDiag(`已收到 #${eventCount} 筆資料（x:${x.toFixed(1)} y:${y.toFixed(1)} z:${z.toFixed(1)}）`);
+    function getStage() {
+      if (steps >= 300) return 'hatched';
+      if (steps >= 200) return 'cracked';
+      return 'intact';
+    }
 
-      const now = Date.now();
-      lastActiveTime = now;
-      if (dynamicAcc >= state.threshold && now - lastStepTime > 420) {
-        lastStepTime = now;
-        addStep();
+    function setMainAsset(key, animClass = 'anim-breathe') {
+      currentAsset = key;
+      const item = ASSETS.find(a => a.key === key) || ASSETS[1];
+      const src = ASSET_DIR + key + '.png';
+
+      fallbackBox.style.display = 'none';
+      mainImg.style.display = 'block';
+      mainImg.classList.remove('anim-breathe', 'anim-egg-wobble', 'anim-egg-cracked', 'anim-press', 'anim-happy');
+      void mainImg.offsetWidth;
+      if (animClass) mainImg.classList.add(animClass);
+
+      mainImg.onerror = () => {
+        mainImg.style.display = 'none';
+        fallbackBox.style.display = 'flex';
+        fallbackEmoji.textContent = item.emoji;
+        fallbackLabel.textContent = item.label + '（預覽佔位）';
+        fallbackPath.textContent = src;
+      };
+      mainImg.src = src;
+    }
+
+    function updateUI() {
+      const s = getStage();
+      stepCountEl.innerHTML = `${steps}<span>步</span>`;
+      progressFill.style.width = `${Math.min(100, (steps / 300) * 100)}%`;
+
+      if (s === 'intact') {
+        statusBadge.textContent = '🥚 階段：完整龍蛋';
+        stepGoalEl.textContent = `距離裂紋還有 ${200 - steps} 步`;
+        hintText.textContent = '點一下龍蛋搖晃，200 步出現裂紋，300 步破殼！';
+        baseImg.style.display = 'block';
+        if (!inspectMode) setMainAsset('egg-intact', 'anim-breathe');
+      } else if (s === 'cracked') {
+        statusBadge.textContent = '✨ 階段：裂紋龍蛋';
+        stepGoalEl.textContent = `距離孵化還有 ${300 - steps} 步`;
+        hintText.textContent = '蛋殼正在發光裂開！再多走幾步就要破殼囉！';
+        baseImg.style.display = 'block';
+        if (!inspectMode) setMainAsset('egg-cracked', 'anim-egg-cracked');
+      } else {
+        statusBadge.textContent = '🐉 階段：小龍已孵化';
+        stepGoalEl.textContent = '恭喜孵化完成！';
+        hintText.textContent = '按住小龍會蹲低，放開會開心跳起來喔！';
+        baseImg.style.display = 'block';
+        if (!inspectMode) {
+          setMainAsset('dragon-idle', 'anim-breathe');
+          scheduleIdleLoop();
+        }
       }
     }
 
-    async function initSensor(userTriggered = false) {
-      if (typeof DeviceMotionEvent === 'undefined') {
-        document.getElementById('sensorText').textContent = '不支援';
-        setDiag('此瀏覽器不支援 DeviceMotionEvent');
-        return;
-      }
-      try {
-        if (typeof DeviceMotionEvent.requestPermission === 'function') {
-          if (!userTriggered) {
-            document.getElementById('sensorText').textContent = '點按鈕授權';
-            setDiag('iOS 需點擊按鈕授權動作感測器');
-            return;
-          }
-          const res = await DeviceMotionEvent.requestPermission();
-          if (res !== 'granted') {
-            document.getElementById('sensorText').textContent = '已拒絕';
-            setDiag('使用者未允許動作感測器權限');
-            return;
-          }
-        }
-        window.removeEventListener('devicemotion', handleMotion);
-        window.addEventListener('devicemotion', handleMotion, true);
-        document.getElementById('sensorText').textContent = '等待搖動';
-        setDiag('已註冊 devicemotion 監聽器，請搖晃手機...');
-      } catch (err) {
-        document.getElementById('sensorText').textContent = '錯誤';
-        setDiag('啟動失敗：' + (err && err.message ? err.message : err));
+    function addSteps(amount) {
+      const prevStage = getStage();
+      inspectMode = false;
+      clearInspectSelection();
+      inspectState.textContent = '自動模式';
+
+      steps += amount;
+      localStorage.setItem(STORAGE_KEY, String(steps));
+      const nextStage = getStage();
+      updateUI();
+
+      if (prevStage !== 'hatched' && nextStage === 'hatched') {
+        spawnParticles(['✨', '💜', '💛', '🎉', '⭐'], 14);
+        setMainAsset('dragon-happy', 'anim-happy');
+        setTimeout(() => {
+          if (!inspectMode) setMainAsset('dragon-idle', 'anim-breathe');
+        }, 950);
+      } else if (nextStage === 'hatched') {
+        spawnParticles(['💜', '✨'], 4);
       }
     }
 
-    document.getElementById('startSensorBtn').addEventListener('click', () => initSensor(true));
-    document.getElementById('eggBtn').addEventListener('click', (e) => { initSensor(true); addStep(e.clientX, e.clientY); });
-    document.getElementById('simOneBtn').addEventListener('click', () => addStep());
-    document.getElementById('resetEggBtn').addEventListener('click', () => { state.steps[state.activeEgg] = 0; state.hatched[state.activeEgg] = false; saveState(); updateUI(); });
-    document.getElementById('thresholdRange').addEventListener('input', (e) => { state.threshold = parseFloat(e.target.value); saveState(); updateUI(); });
-    document.querySelectorAll('.egg-tab').forEach(btn => btn.addEventListener('click', () => { state.activeEgg = btn.dataset.egg; saveState(); updateUI(); }));
-    window.addEventListener('keydown', (e) => { if (e.code === 'Space') { e.preventDefault(); addStep(); } });
+    function resetSteps() {
+      steps = 0;
+      inspectMode = false;
+      clearTimeout(idleTimer);
+      clearInspectSelection();
+      inspectState.textContent = '自動模式';
+      localStorage.setItem(STORAGE_KEY, '0');
+      updateUI();
+    }
 
-    // 離開主頁面或關螢幕時記錄時間；回來時提示無法背景持續讀取感測器（並提供離線/健康步數補登）
-    document.addEventListener('visibilitychange', () => {
-      if (document.hidden) {
-        hiddenAt = Date.now();
-      } else if (hiddenAt) {
-        const awaySec = Math.round((Date.now() - hiddenAt) / 1000);
-        hiddenAt = null;
-        if (awaySec >= 3) {
-          setDiag(`剛回到畫面（離開約 ${awaySec} 秒）：瀏覽器網頁在背景/關螢幕時會暫停感測器，建議改用「+1 模擬」或系統健康 App 步數同步。`);
-        }
-        initSensor(false);
+    function scheduleIdleLoop() {
+      clearTimeout(idleTimer);
+      if (getStage() !== 'hatched' || inspectMode) return;
+      const delay = 4200 + Math.random() * 2800;
+      idleTimer = setTimeout(() => {
+        if (getStage() !== 'hatched' || inspectMode) return;
+        const pool = ['dragon-idle', 'dragon-look-left', 'dragon-look-right', 'dragon-wink'];
+        const next = pool[Math.floor(Math.random() * pool.length)];
+        setMainAsset(next, 'anim-breathe');
+        scheduleIdleLoop();
+      }, delay);
+    }
+
+    function spawnParticles(chars = ['✨', '💜', '💛'], count = 8) {
+      for (let i = 0; i < count; i++) {
+        const el = document.createElement('div');
+        el.className = 'particle';
+        el.textContent = chars[Math.floor(Math.random() * chars.length)];
+        const angle = (Math.PI * 2 * i) / count + (Math.random() - 0.5) * 0.4;
+        const dist = 65 + Math.random() * 65;
+        el.style.left = '50%';
+        el.style.top = '45%';
+        el.style.setProperty('--tx', `${Math.cos(angle) * dist}px`);
+        el.style.setProperty('--ty', `${Math.sin(angle) * dist - 30}px`);
+        el.style.setProperty('--rot', `${(Math.random() - 0.5) * 90}deg`);
+        stage.appendChild(el);
+        el.addEventListener('animationend', () => el.remove());
+      }
+    }
+
+    // Pointer interactions
+    stage.addEventListener('pointerdown', () => {
+      if (inspectMode) return;
+      if (getStage() === 'hatched') {
+        clearTimeout(idleTimer);
+        clearTimeout(happyTimer);
+        setMainAsset('dragon-press', 'anim-press');
+      } else {
+        setMainAsset(getStage() === 'cracked' ? 'egg-cracked' : 'egg-intact', 'anim-egg-wobble');
+        spawnParticles(['✨'], 3);
       }
     });
 
+    function releaseInteraction() {
+      if (inspectMode) return;
+      if (getStage() === 'hatched') {
+        setMainAsset('dragon-happy', 'anim-happy');
+        spawnParticles(['✨', '💜', '💛', '⭐'], 9);
+        happyTimer = setTimeout(() => {
+          if (!inspectMode && getStage() === 'hatched') {
+            setMainAsset('dragon-idle', 'anim-breathe');
+            scheduleIdleLoop();
+          }
+        }, 700);
+      }
+    }
+
+    stage.addEventListener('pointerup', releaseInteraction);
+    stage.addEventListener('pointercancel', () => {
+      if (!inspectMode && getStage() === 'hatched') {
+        setMainAsset('dragon-idle', 'anim-breathe');
+        scheduleIdleLoop();
+      }
+    });
+
+    // Motion step sensor
+    function handleMotion(e) {
+      const acc = e.accelerationIncludingGravity;
+      if (!acc) return;
+      const mag = Math.sqrt((acc.x || 0) ** 2 + (acc.y || 0) ** 2 + (acc.z || 0) ** 2);
+      const now = Date.now();
+      if (lastAccel !== null && Math.abs(mag - lastAccel) > 11.5 && now - lastStepTime > 380) {
+        lastStepTime = now;
+        addSteps(1);
+      }
+      lastAccel = mag;
+    }
+
+    sensorBtn.addEventListener('click', async () => {
+      if (sensorActive) {
+        window.removeEventListener('devicemotion', handleMotion);
+        sensorActive = false;
+        sensorBtn.textContent = '開啟手機計步感應';
+        sensorBtn.classList.remove('active');
+        return;
+      }
+      try {
+        if (typeof DeviceMotionEvent !== 'undefined' && typeof DeviceMotionEvent.requestPermission === 'function') {
+          const perm = await DeviceMotionEvent.requestPermission();
+          if (perm !== 'granted') {
+            alert('需要允許動作與方向感測器權限才能自動計步喔！');
+            return;
+          }
+        }
+        window.addEventListener('devicemotion', handleMotion);
+        sensorActive = true;
+        sensorBtn.textContent = '計步感應中（點擊關閉）';
+        sensorBtn.classList.add('active');
+      } catch (err) {
+        alert('此裝置或瀏覽器不支援動作感測器，可用下方按鈕測試。');
+      }
+    });
+
+    // Build inspection bar
+    function clearInspectSelection() {
+      inspectGrid.querySelectorAll('button').forEach(b => b.classList.remove('selected'));
+    }
+
+    ASSETS.forEach(item => {
+      const btn = document.createElement('button');
+      btn.textContent = item.label;
+      btn.addEventListener('click', () => {
+        inspectMode = true;
+        clearTimeout(idleTimer);
+        clearTimeout(happyTimer);
+        clearInspectSelection();
+        btn.classList.add('selected');
+        inspectState.textContent = '驗收：' + item.key + '.png';
+        setMainAsset(item.key, '');
+      });
+      inspectGrid.appendChild(btn);
+    });
+
     updateUI();
-    initSensor(false);
   </script>
 </body>
 </html>
